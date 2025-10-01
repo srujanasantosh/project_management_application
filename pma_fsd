@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow Pro: Manager Sign Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-manager-primary: #1a73e8; 
+            --color-manager-secondary: #e8f0fe;
+            --color-user-primary: #8e24aa;
+            --color-user-secondary: #f3e5f5;
+            --color-accent-success: #34a853; 
+            --color-accent-warning: #f7b42c; 
+            --color-accent-danger: #ea4335; 
+            --color-text-dark: #3c4043;
+            --color-text-medium: #5f6368;
+            --color-text-light: #ffffff;
+            --color-background-card: #ffffff;
+            --color-background-panel: #f8f9fa;
+            --gradient-main: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); 
+            
+            --shadow-light: 0 4px 10px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gradient-main);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.5s ease-in-out;
+            font-size: 16px;
+        }
+        .role-selector-group {
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: var(--color-background-panel);
+        }
+        .role-selector-group > label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--color-text-dark);
+            font-size: 0.95em;
+        }
+        .role-selector-options {
+            display: flex;
+            gap: 20px;
+        }
+        .role-selector-options input[type="radio"] {
+            margin-right: 5px;
+            accent-color: var(--color-user-primary); 
+        }
+        .role-selector-options label {
+            font-weight: 400;
+            color: var(--color-text-medium);
+        }
+        #logoutButton {
+            background-color: transparent;
+            border: 2px solid var(--color-accent-danger);
+            color: var(--color-accent-danger);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 20px;
+            transition: all 0.3s;
+        }
+        #logoutButton:hover {
+            background-color: var(--color-accent-danger);
+            color: var(--color-text-light);
+        }
+        .login-button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.0em;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            letter-spacing: 0.5px;
+        }
+        .auth-button.manager-login { background-color: var(--color-manager-primary); color: var(--color-text-light); }
+        .auth-button.manager-login:hover { background-color: #1558b0; transform: translateY(-2px); box-shadow: var(--shadow-light); }
+        .auth-button.user-login { background-color: var(--color-user-primary); color: var(--color-text-light); }
+        .auth-button.user-login:hover { background-color: #7e229c; transform: translateY(-2px); box-shadow: var(--shadow-light); }
+        .hidden { display: none !important; }
+        #authScreen { background-color: var(--color-background-card); padding: 40px; border-radius: 16px; box-shadow: var(--shadow-hover); width: 400px; text-align: center; animation: fadeIn 0.8s ease-out; transform: scale(0.98); }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        #authScreen h2 { color: var(--color-text-dark); font-weight: 600; margin-bottom: 25px; font-size: 1.8em; letter-spacing: -0.5px; }
+        .login-input-group { margin-bottom: 20px; text-align: left; }
+        .login-input-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--color-text-medium); font-size: 0.95em; }
+        .login-input-group input { width: 100%; padding: 12px 15px; border: 1px solid #e0e0e0; border-radius: 8px; box-sizing: border-box; font-size: 1em; transition: border-color 0.3s, box-shadow 0.3s; }
+        .login-input-group input:focus { border-color: var(--color-user-primary); box-shadow: 0 0 0 3px rgba(142, 36, 170, 0.1); outline: none; }
+        #message { color: var(--color-accent-danger); margin-top: 20px; font-weight: 500; font-size: 0.95em; }
+        .switch-mode-text { margin-top: 25px; font-size: 0.9em; color: var(--color-text-medium); }
+        .switch-mode-text a { color: var(--color-user-primary); cursor: pointer; font-weight: 600; text-decoration: none; transition: color 0.3s; }
+        #credentialsList { list-style: none; padding: 15px; margin: 0 0 25px 0; text-align: left; font-size: 0.85em; background-color: var(--color-background-panel); border-left: 4px solid var(--color-user-secondary); border-radius: 8px; color: var(--color-text-medium); }
+        
+      
+        #appContainer { display: none; min-width: 100vw; min-height: 100vh; padding: 0; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; box-shadow: var(--shadow-light); background-color: var(--color-background-card); margin-bottom: 30px; }
+        .header-controls { display: flex; align-items: center; }
+        #userGreeting { font-size: 1.1em; font-weight: 500; color: var(--color-text-medium); margin-right: 40px; }
+        .role-switcher { display: flex; gap: 15px; }
+        .role-switcher button { padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; font-size: 0.95em; letter-spacing: 0.2px; }
+        .role-switcher button:first-child { background-color: var(--color-manager-secondary); color: var(--color-manager-primary); }
+        .role-switcher button:last-child { background-color: var(--color-user-secondary); color: var(--color-user-primary); }
+        .role-switcher button.active-role { color: var(--color-text-light); box-shadow: var(--shadow-light); transform: translateY(-3px); opacity: 1; }
+        #managerBtn.active-role { background-color: var(--color-manager-primary); }
+        #userBtn.active-role { background-color: var(--color-user-primary); }
+        main { padding: 0 30px 30px 30px; max-width: 1300px; margin: auto; }
+        h2 { text-align: center; padding: 15px; border-radius: 10px; margin-bottom: 35px; font-size: 2em; font-weight: 600; color: var(--color-text-dark); background-color: var(--color-background-card); box-shadow: var(--shadow-light); }
+        h2::after { content: ''; display: block; width: 80px; height: 3px; margin: 10px auto 0; border-radius: 2px; }
+        #managerView h2::after { background-color: var(--color-manager-primary); }
+        #userView h2::after { background-color: var(--color-user-primary); }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .metric-card { background-color: var(--color-background-card); padding: 30px; border-radius: 12px; box-shadow: var(--shadow-light); text-align: center; border-top: 6px solid var(--color-manager-primary); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .project-list-manager { background-color: var(--color-background-card); padding: 30px; border-radius: 12px; box-shadow: var(--shadow-light); }
+        #projectStatusTable { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; }
+        #projectStatusTable th, #projectStatusTable td { padding: 15px; text-align: left; border-bottom: 1px solid #e0e0e0; transition: background-color 0.2s; }
+        .delayed-row { background-color: #ffebee; color: var(--color-accent-danger); font-weight: 600; }
+        .completed-row { background-color: #e8f5e9; color: var(--color-accent-success); }
+        .on-track-row { background-color: #e3f2fd; }
+        .task-input-area { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; }
+        .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .kanban-column { background-color: var(--color-background-panel); border-radius: 12px; padding: 20px; box-shadow: var(--shadow-light); border-top: 6px solid var(--color-user-secondary); }
+        .kanban-column h3 { color: var(--color-user-primary); margin-top: 0; padding-bottom: 12px; border-bottom: 2px solid var(--color-user-secondary); font-size: 1.3em; text-align: center; font-weight: 600; }
+        .task-list { min-height: 250px; padding-top: 15px; }
+        .task-card { background-color: var(--color-background-card); border: 1px solid #e0e0e0; padding: 18px; margin-bottom: 15px; border-radius: 10px; cursor: grab; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); transition: all 0.2s ease-out; border-left: 5px solid transparent; }
+        #appContainer.active { display: flex; flex-direction: column; }
+    </style>
+</head>
+<body>
+
+    <div id="authScreen">
+        <div id="loginForm">
+            <h2>Welcome to ProjectFlow 🚀</h2>
+            <p style="color: var(--color-text-medium); margin-bottom: 25px;">Log in or create your account.</p>
+            <ul id="credentialsList">
+                <li>**Managers:** `srujana` or `sreekar`</li>
+                <li>**Team Members:** `koushi` or `thrushi` (or your sign-up username)</li>
+                <li>**Password for fixed users:** `password`</li>
+            </ul>
+            <div class="login-input-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter username">
+            </div>
+            <div class="login-input-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" value="password" placeholder="Enter password">
+            </div>
+            
+            <div class="login-button-group">
+                <button class="auth-button manager-login" onclick="handleRoleLogin('manager')">
+                    Login as Manager 👔
+                </button>
+                <button class="auth-button user-login" onclick="handleRoleLogin('user')">
+                    Login as Team Member 🧑‍💻
+                </button>
+            </div>
+            
+            <p class="switch-mode-text">
+                Don't have an account? <a onclick="showSignUp()">Sign Up Now</a>
+            </p>
+        </div>
+
+        <div id="signUpForm" style="display: none;">
+            <h2>Create Your Account</h2>
+            <p style="color: var(--color-text-medium); margin-bottom: 25px;">Join ProjectFlow and start collaborating!</p>
+            <div class="login-input-group">
+                <label for="signupUsername">Username</label>
+                <input type="text" id="signupUsername" placeholder="Choose a unique username">
+            </div>
+            <div class="login-input-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" placeholder="Set your password">
+            </div>
+            <div class="login-input-group">
+                <label for="signupConfirmPassword">Confirm Password</label>
+                <input type="password" id="signupConfirmPassword" placeholder="Re-enter your password">
+            </div>
+            
+            <div class="role-selector-group">
+                <label>Register As:</label>
+                <div class="role-selector-options">
+                    <input type="radio" id="roleManager" name="signupRole" value="manager">
+                    <label for="roleManager">Manager</label>
+                    
+                    <input type="radio" id="roleUser" name="signupRole" value="user" checked>
+                    <label for="roleUser">Team Member</label>
+                </div>
+            </div>
+
+            <button class="auth-button" onclick="handleSignUp()">Sign Up</button>
+            <p class="switch-mode-text">
+                Already have an account? <a onclick="showLogin()">Log In</a>
+            </p>
+        </div>
+        <p id="message"></p>
+    </div>
+
+    <div id="appContainer">
+        <header>
+            <div style="display: flex; align-items: center;">
+                <h1>ProjectFlow 🚀</h1>
+                <span id="userGreeting"></span> 
+            </div>
+            
+            <div class="header-controls">
+                <div id="roleSwitcherContainer" class="role-switcher">
+                    <button id="managerBtn" onclick="switchRole('manager')">Manager View 📊</button>
+                    <button id="userBtn" onclick="switchRole('user')">Team Member View 🛠️</button>
+                </div>
+                <button id="logoutButton" onclick="logout()">Logout 👋</button>
+            </div>
+        </header>
+
+        <main id="dashboard">
+            <section id="managerView" class="view-content active">
+                <h2>Project Overview & Metrics</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Tasks</h3>
+                        <p id="totalTasks">0</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Tasks Completed</h3>
+                        <p id="tasksCompleted" class="success">0</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Delayed Tasks</h3>
+                        <p id="delayedTasks" class="alert">0</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Completion Rate</h3>
+                        <p id="completionRate" class="warning">0%</p>
+                    </div>
+                </div>
+
+                <div class="project-list-manager">
+                    <h3>Project Status Report</h3>
+                    <table id="projectStatusTable">
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Status</th>
+                                <th>Tasks Left</th>
+                                <th>Lead</th>
+                                <th>Deadline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--color-text-medium); padding: 20px;">
+                                    No projects loaded. Add your own projects here!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="userView" class="view-content" style="display: none;">
+                <h2>My Focus: Kanban Board</h2>
+                <div class="task-input-area">
+                    <input type="text" id="newTaskInput" placeholder="Enter new task title...">
+                    <button onclick="addTask()">Add Task</button>
+                </div>
+                
+                <div class="kanban-board">
+                    <section class="kanban-column" id="todo-column">
+                        <h3>To Do 📝</h3>
+                        <div class="task-list" id="todo" ondragover="allowDrop(event)" ondrop="drop(event)">
+                            <div class="task-card" draggable="true" id="task-1" ondragstart="drag(event)">
+                                <p class="task-title">Initial Setup Task</p>
+                                <span class="task-meta">Project: Self | Due: Today</span>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <section class="kanban-column" id="inprogress-column">
+                        <h3>In Progress 🚧</h3>
+                        <div class="task-list" id="inprogress" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        </div>
+                    </section>
+
+                    <section class="kanban-column" id="completed-column">
+                        <h3>Completed ✅</h3>
+                        <div class="task-list" id="completed" ondragover="allowDrop(event)" ondrop="drop(event)">
+                            </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+       
+        let taskIdCounter = 3; 
+        
+        const PROJECT_DATA = [];
+
+       
+        const FIXED_USERS = {
+            'alice': { password: 'password', role: 'manager' },
+            'bob': { password: 'password', role: 'manager' }
+        };
+        function getUserDatabase() {
+            const storedUsers = localStorage.getItem('projectFlowUsers');
+            let dynamicUsers = {};
+            try {
+                // Initialize with some default users if local storage is empty
+                if (!storedUsers) {
+                    dynamicUsers = {
+                        'charlie': { password: 'password', role: 'user' },
+                        'david': { password: 'password', role: 'user' }
+                    };
+                    saveUserDatabase(dynamicUsers); // Save defaults for first run
+                } else {
+                    dynamicUsers = JSON.parse(storedUsers);
+                }
+            } catch (e) {
+                console.error("Error parsing users from local storage:", e);
+            }
+            return { ...FIXED_USERS, ...dynamicUsers };
+        }
+
+        function saveUserDatabase(users) {
+            const dynamicUsers = Object.keys(users).reduce((acc, key) => {
+                if (!FIXED_USERS.hasOwnProperty(key)) {
+                    acc[key] = users[key];
+                }
+                return acc;
+            }, {});
+            localStorage.setItem('projectFlowUsers', JSON.stringify(dynamicUsers));
+        }
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signUpForm').style.display = 'none';
+            document.getElementById('message').textContent = '';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = 'password';
+            document.getElementById('authScreen').style.display = 'block';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('appContainer').classList.remove('active');
+        }
+        function showSignUp() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signUpForm').style.display = 'block';
+            document.getElementById('message').textContent = '';
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+        }
+        function logout() {
+            showLogin();
+        }
+        function handleSignUp() {
+            const usernameInput = document.getElementById('signupUsername');
+            const passwordInput = document.getElementById('signupPassword');
+            const confirmPasswordInput = document.getElementById('signupConfirmPassword');
+            const message = document.getElementById('message');
+            
+        
+            const selectedRoleElement = document.querySelector('input[name="signupRole"]:checked');
+            const role = selectedRoleElement ? selectedRoleElement.value : 'user'; // Default to user if somehow unchecked
+
+            const username = usernameInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (!username || !password || !confirmPassword) {
+                message.textContent = "Please fill in all fields.";
+                return;
+            }
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+            if (password.length < 4) {
+                 message.textContent = "Password must be at least 4 characters long.";
+                return;
+            }
+
+            let users = getUserDatabase();
+            if (users.hasOwnProperty(username)) {
+                message.textContent = "Username already taken.";
+                return;
+            }
+
+            
+            users[username] = { password: password, role: role };
+            saveUserDatabase(users);
+
+            message.textContent = `Sign up successful as a ${role.toUpperCase()}! You can now log in.`;
+            showLogin();
+        }
+        function handleRoleLogin(declaredRole) {
+            const usernameInput = document.getElementById('loginUsername');
+            const passwordInput = document.getElementById('loginPassword');
+            const message = document.getElementById('message');
+
+            const username = usernameInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+            
+            const users = getUserDatabase();
+            const user = users[username];
+          
+            if (!user || user.password !== password) {
+                message.textContent = "Invalid username or password. Please try again.";
+                return;
+            }
+
+            if (user.role !== declaredRole) {
+                 message.textContent = `Login failed. ${usernameInput.value} is a ${user.role.toUpperCase()} and cannot log in as a ${declaredRole.toUpperCase()}.`;
+                return;
+            }
+            message.textContent = "";
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('appContainer').classList.add('active');
+            
+            setAppHeader(usernameInput.value.trim(), user.role);
+            updateDashboardVisibility(user.role);
+        }
+        function setAppHeader(username, role) {
+            const greetingElement = document.getElementById('userGreeting');
+            const roleDisplay = role.charAt(0).toUpperCase() + role.slice(1);
+            greetingElement.innerHTML = `Welcome back, <strong>${username}</strong> (${roleDisplay})`;
+        }
+        function updateDashboardVisibility(role) {
+            const managerView = document.getElementById('managerView');
+            const userView = document.getElementById('userView');
+            const roleSwitcherContainer = document.getElementById('roleSwitcherContainer');
+
+            if (role === 'manager') {
+                roleSwitcherContainer.classList.remove('hidden');
+                switchRole('manager'); // Managers default to their metrics view
+            } else { // 'user' role
+                roleSwitcherContainer.classList.add('hidden');
+                managerView.style.display = 'none';
+                userView.style.display = 'block'; // Users default to their kanban view
+            }
+        }
+        function updateManagerDashboard() {
+            const tableBody = document.querySelector('#projectStatusTable tbody');
+            tableBody.innerHTML = ''; 
+
+            if (PROJECT_DATA.length === 0) {
+                 const row = tableBody.insertRow();
+                 row.insertCell().innerHTML = '<td colspan="5" style="text-align: center; color: var(--color-text-medium); padding: 20px;">No projects loaded. Add your own projects here!</td>';
+                 return;
+            }
+            PROJECT_DATA.forEach(project => {
+                const row = tableBody.insertRow();
+                row.insertCell().textContent = project.name;
+                
+                const statusCell = row.insertCell();
+                statusCell.textContent = project.status;
+                
+                if (project.status === 'Delayed') {
+                    row.classList.add('delayed-row');
+                } else if (project.status === 'Completed') {
+                     row.classList.add('completed-row');
+                } else if (project.status === 'On Track') {
+                     row.classList.add('on-track-row');
+                }
+                row.insertCell().textContent = project.tasks;
+                row.insertCell().textContent = project.lead;
+                row.insertCell().textContent = project.timeline;
+            });
+        }
+        function switchRole(role) {
+            const managerView = document.getElementById('managerView');
+            const userView = document.getElementById('userView');
+            const managerBtn = document.getElementById('managerBtn');
+            const userBtn = document.getElementById('userBtn');
+
+            if (role === 'manager') {
+                managerView.style.display = 'block';
+                userView.style.display = 'none';
+                managerBtn.classList.add('active-role');
+                userBtn.classList.remove('active-role');
+                updateManagerDashboard();
+            } else {
+                managerView.style.display = 'none';
+                userView.style.display = 'block';
+                managerBtn.classList.remove('active-role');
+                userBtn.classList.add('active-role');
+            }
+        }
+        function addTask() {
+            const input = document.getElementById('newTaskInput');
+            const title = input.value.trim();
+            if (title === "") {
+                alert("Task title cannot be empty.");
+                return;
+            }
+            const todoList = document.getElementById('todo');
+            const newTaskId = `task-${taskIdCounter++}`;
+            const taskCard = document.createElement('div');
+            taskCard.className = 'task-card';
+            taskCard.id = newTaskId;
+            taskCard.setAttribute('draggable', 'true');
+            taskCard.setAttribute('ondragstart', 'drag(event)');
+            taskCard.innerHTML = `<p class="task-title">${title}</p><span class="task-meta">Project: User Task | Due: Soon</span>`;
+            todoList.appendChild(taskCard);
+            input.value = '';
+        }
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            let dropTarget = ev.target;
+            while (dropTarget && !dropTarget.classList.contains('task-list')) {
+                dropTarget = dropTarget.parentElement;
+            }
+            if (dropTarget) {
+                dropTarget.appendChild(draggedElement);
+                if (dropTarget.id === 'completed') {
+                    draggedElement.style.opacity = 0.6; 
+                } else {
+                    draggedElement.style.opacity = 1.0;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
